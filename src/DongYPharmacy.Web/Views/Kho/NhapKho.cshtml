@@ -1,0 +1,139 @@
+@model TaoPhieuKhoViewModel
+@{
+    ViewData["Title"] = "Lập phiếu Nhập kho Dược liệu";
+    var duocLieus = ViewBag.DuocLieus as List<DuocLieu> ?? new();
+}
+
+<div class="card-box p-4">
+    <form asp-action="NhapKho" method="post" id="nhapForm">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Nhà cung cấp</label>
+                <input asp-for="NhaCungCap" class="form-control" placeholder="VD: Công ty Dược liệu Sapa Xanh" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Ghi chú nhập kho</label>
+                <input asp-for="LyDo" class="form-control" placeholder="VD: Nhập bổ sung dược liệu tháng mới" />
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">Danh sách dược liệu nhập</h6>
+            <button type="button" class="btn btn-sm btn-outline-success" onclick="themDong()">+ Thêm dòng</button>
+        </div>
+
+        <table class="table table-bordered align-middle mb-3">
+            <thead>
+                <tr>
+                    <th>Dược liệu</th>
+                    <th style="width: 130px;">Số lượng</th>
+                    <th style="width: 140px;">Đơn giá nhập</th>
+                    <th style="width: 155px;">Hạn SD mới</th>
+                    <th class="text-end" style="width: 130px;">Thành tiền</th>
+                    <th style="width: 45px;"></th>
+                </tr>
+            </thead>
+            <tbody id="nhapRows">
+                @{
+                    var dsNhap = (Model.Items != null && Model.Items.Count > 0)
+                        ? Model.Items
+                        : new List<PhieuKhoDongInput> { new() { SoLuong = 500, DonGia = 0, HanSuDungMoi = DateTime.Today.AddMonths(12) } };
+                }
+                @foreach (var dong in dsNhap)
+                {
+                    <tr class="dong-nhap">
+                        <td>
+                            <select class="form-select form-select-sm sel-dl" onchange="chonDuocLieu(this)" required>
+                                <option value="">-- Chọn dược liệu --</option>
+                                @foreach (var dl in duocLieus)
+                                {
+                                    <option value="@dl.Id" data-gia="@dl.GiaNhap.ToString(System.Globalization.CultureInfo.InvariantCulture)" selected="@(dong.DuocLieuId == dl.Id)">@dl.TenDuocLieu (@dl.DonViTinh)</option>
+                                }
+                            </select>
+                        </td>
+                        <td><input type="number" class="form-control form-control-sm inp-sl" value="@dong.SoLuong.ToString(System.Globalization.CultureInfo.InvariantCulture)" min="0.1" step="any" oninput="tinhTong()" required /></td>
+                        <td><input type="number" class="form-control form-control-sm inp-gia" value="@dong.DonGia.ToString(System.Globalization.CultureInfo.InvariantCulture)" min="0" step="any" oninput="tinhTong()" required /></td>
+                        <td><input type="date" class="form-control form-control-sm inp-hsd" value="@((dong.HanSuDungMoi ?? DateTime.Today.AddMonths(12)).ToString("yyyy-MM-dd"))" /></td>
+                        <td class="text-end fw-semibold o-tien">0 đ</td>
+                        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="xoaDong(this)">×</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <template id="mauDongNhap">
+            <tr class="dong-nhap">
+                <td>
+                    <select class="form-select form-select-sm sel-dl" onchange="chonDuocLieu(this)" required>
+                        <option value="">-- Chọn dược liệu --</option>
+                        @foreach (var dl in duocLieus)
+                        {
+                            <option value="@dl.Id" data-gia="@dl.GiaNhap.ToString(System.Globalization.CultureInfo.InvariantCulture)">@dl.TenDuocLieu (@dl.DonViTinh)</option>
+                        }
+                    </select>
+                </td>
+                <td><input type="number" class="form-control form-control-sm inp-sl" value="500" min="0.1" step="any" oninput="tinhTong()" required /></td>
+                <td><input type="number" class="form-control form-control-sm inp-gia" value="0" min="0" step="any" oninput="tinhTong()" required /></td>
+                <td><input type="date" class="form-control form-control-sm inp-hsd" value="@DateTime.Today.AddMonths(12).ToString("yyyy-MM-dd")" /></td>
+                <td class="text-end fw-semibold o-tien">0 đ</td>
+                <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="xoaDong(this)">×</button></td>
+            </tr>
+        </template>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="fs-5 fw-bold">Tổng tiền nhập: <span id="tongTien" class="text-success">0 đ</span></div>
+            <div class="d-flex gap-2">
+                <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+                <button type="submit" class="btn btn-dy">Xác nhận Nhập kho</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    const mauDong = document.getElementById('mauDongNhap').innerHTML;
+
+    function themDong() {
+        document.getElementById('nhapRows').insertAdjacentHTML('beforeend', mauDong);
+    }
+
+    function xoaDong(btn) {
+        if (document.querySelectorAll('.dong-nhap').length > 1) {
+            btn.closest('tr').remove();
+            tinhTong();
+        }
+    }
+
+    function chonDuocLieu(sel) {
+        const gia = sel.options[sel.selectedIndex].getAttribute('data-gia') || 0;
+        sel.closest('tr').querySelector('.inp-gia').value = gia;
+        tinhTong();
+    }
+
+    function tinhTong() {
+        let tong = 0;
+        document.querySelectorAll('.dong-nhap').forEach(row => {
+            const sl = parseFloat(row.querySelector('.inp-sl').value) || 0;
+            const gia = parseFloat(row.querySelector('.inp-gia').value) || 0;
+            const tt = sl * gia;
+            tong += tt;
+            row.querySelector('.o-tien').textContent = tt.toLocaleString('vi-VN') + ' đ';
+        });
+        document.getElementById('tongTien').textContent = tong.toLocaleString('vi-VN') + ' đ';
+    }
+
+    // Đánh lại tên name="Items[0]..." trước khi gửi Form để ASP.NET Core nhận đúng danh sách
+    document.getElementById('nhapForm').addEventListener('submit', function () {
+        document.querySelectorAll('.dong-nhap').forEach((row, i) => {
+            row.querySelector('.sel-dl').name = `Items[${i}].DuocLieuId`;
+            row.querySelector('.inp-sl').name = `Items[${i}].SoLuong`;
+            row.querySelector('.inp-gia').name = `Items[${i}].DonGia`;
+            row.querySelector('.inp-hsd').name = `Items[${i}].HanSuDungMoi`;
+        });
+    });
+
+    tinhTong();
+</script>
+}

@@ -1,0 +1,129 @@
+@using System.Text.Json
+@model ThongKeViewModel
+@{
+    ViewData["Title"] = "Thống kê Doanh thu & Hoạt động";
+}
+
+<div class="card-box p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2 no-print">
+    <form method="get" class="d-flex flex-wrap align-items-center gap-2">
+        <label class="small text-muted">Từ ngày:</label>
+        <input type="date" name="tuNgay" value="@Model.TuNgay.ToString("yyyy-MM-dd")" class="form-control form-control-sm" style="width: 150px;" />
+        <label class="small text-muted">Đến ngày:</label>
+        <input type="date" name="denNgay" value="@Model.DenNgay.ToString("yyyy-MM-dd")" class="form-control form-control-sm" style="width: 150px;" />
+        <button type="submit" class="btn btn-sm btn-dy">Xem thống kê</button>
+    </form>
+
+    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+        <i class="bi bi-printer me-1"></i>In báo cáo
+    </button>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card-box p-3">
+            <div class="text-muted small">Tổng doanh thu</div>
+            <h4 class="fw-bold text-success mt-1 mb-0">@Model.TongDoanhThu.ToString("N0") đ</h4>
+            <small class="text-muted">@Model.SoHoaDon hóa đơn</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-box p-3">
+            <div class="text-muted small">Tổng giá vốn bán hàng</div>
+            <h4 class="fw-bold mt-1 mb-0">@Model.TongGiaVon.ToString("N0") đ</h4>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-box p-3">
+            <div class="text-muted small">Lợi nhuận ước tính</div>
+            <h4 class="fw-bold text-primary mt-1 mb-0">@Model.LoiNhuan.ToString("N0") đ</h4>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-box p-3">
+            <div class="text-muted small">Tổng chi phí nhập kho</div>
+            <h4 class="fw-bold text-warning mt-1 mb-0">@Model.TongTienNhapKho.ToString("N0") đ</h4>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card-box p-3 h-100">
+            <h6 class="fw-bold mb-3">Biểu đồ Doanh thu & Lợi nhuận theo ngày</h6>
+            <canvas id="bieuDoDoanhThu" height="120"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-box p-3 h-100">
+            <h6 class="fw-bold mb-3">Theo phương thức thanh toán</h6>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Hình thức</th>
+                        <th class="text-center">Số đơn</th>
+                        <th class="text-end">Tổng tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.TheoPhuongThuc)
+                    {
+                        <tr>
+                            <td>@item.TenPhuongThuc</td>
+                            <td class="text-center">@item.SoDon</td>
+                            <td class="text-end fw-bold">@item.TongTien.ToString("N0") đ</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card-box p-3">
+    <h6 class="fw-bold mb-3">Top 10 Dược liệu bán chạy nhất</h6>
+    <table class="table table-hover table-sm align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Tên dược liệu</th>
+                <th class="text-end">Số lượng đã bán</th>
+                <th class="text-end">Doanh thu</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.TopDuocLieus)
+            {
+                <tr>
+                    <td><span class="badge bg-light text-dark border">@item.MaDuocLieu</span></td>
+                    <td class="fw-medium">@item.TenDuocLieu</td>
+                    <td class="text-end">@item.SoLuongBan.ToString("N0") @item.DonViTinh</td>
+                    <td class="text-end fw-bold text-success">@item.DoanhThu.ToString("N0") đ</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        const labels = @Html.Raw(JsonSerializer.Serialize(Model.DoanhThuTheoNgay.Select(x => x.Ngay)));
+        const doanhThu = @Html.Raw(JsonSerializer.Serialize(Model.DoanhThuTheoNgay.Select(x => x.DoanhThu)));
+        const loiNhuan = @Html.Raw(JsonSerializer.Serialize(Model.DoanhThuTheoNgay.Select(x => x.LoiNhuan)));
+
+        new Chart(document.getElementById('bieuDoDoanhThu'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'Doanh thu (đ)', data: doanhThu, backgroundColor: '#1f4d3a' },
+                    { label: 'Lợi nhuận (đ)', data: loiNhuan, backgroundColor: '#c28b48' }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    </script>
+}

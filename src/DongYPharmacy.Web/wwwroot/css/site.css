@@ -1,0 +1,90 @@
+:root {
+    --dy-green: #1f4d3a;
+    --dy-green-dark: #153326;
+    --dy-gold: #c28b48;
+    --dy-bg: #f6f4ee;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--dy-bg);
+    font-size: 0.94rem;
+}
+
+.sidebar {
+    width: 245px;
+    min-height: 100vh;
+    background: var(--dy-green-dark);
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    border-radius: 8px;
+    margin: 2px 10px;
+    padding: 9px 14px;
+    font-weight: 500;
+}
+
+.sidebar .nav-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.sidebar .nav-link.active {
+    background: var(--dy-gold);
+    color: #153326;
+    font-weight: 600;
+}
+
+.card-box {
+    background: #fff;
+    border: 1px solid #e6e0d4;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.btn-dy {
+    background: var(--dy-green);
+    border-color: var(--dy-green);
+    color: #fff;
+}
+
+.btn-dy:hover {
+    background: var(--dy-green-dark);
+    border-color: var(--dy-green-dark);
+    color: #fff;
+}
+
+.btn-gold {
+    background: var(--dy-gold);
+    border-color: var(--dy-gold);
+    color: #153326;
+    font-weight: 600;
+}
+
+.btn-gold:hover {
+    background: #b07a39;
+    border-color: #b07a39;
+    color: #fff;
+}
+
+.table thead th {
+    background: #f3f0e8;
+    color: var(--dy-green-dark);
+    font-size: 0.86rem;
+}
+
+@media print {
+    .sidebar, .topbar, .no-print {
+        display: none !important;
+    }
+    body {
+        background: #fff !important;
+    }
+    .card-box {
+        border: none !important;
+        box-shadow: none !important;
+    }
+}

@@ -1,0 +1,79 @@
+@model List<DuocLieu>
+@{
+    ViewData["Title"] = "Danh mục Dược liệu Đông y";
+    var danhMucs = ViewBag.DanhMucs as List<DanhMuc> ?? new();
+}
+
+<div class="card-box p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="q" value="@ViewBag.Search" class="form-control form-control-sm" style="width: 240px;" placeholder="Tìm tên, mã, tính vị, quy kinh..." />
+        <select name="danhMucId" class="form-select form-select-sm" style="width: 200px;">
+            <option value="">-- Tất cả danh mục --</option>
+            @foreach (var dm in danhMucs)
+            {
+                <option value="@dm.Id" selected="@(ViewBag.DanhMucId != null && (int)ViewBag.DanhMucId == dm.Id)">@dm.TenDanhMuc</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-sm btn-dy"><i class="bi bi-search me-1"></i>Lọc</button>
+    </form>
+
+    <a asp-action="Create" class="btn btn-sm btn-gold"><i class="bi bi-plus-lg me-1"></i>Thêm dược liệu</a>
+</div>
+
+<div class="card-box">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên dược liệu</th>
+                    <th>Danh mục</th>
+                    <th>Tính vị / Quy kinh</th>
+                    <th class="text-end">Giá bán</th>
+                    <th class="text-end">Tồn kho</th>
+                    <th class="text-center">Hạn SD</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model)
+                {
+                    bool sapHet = d.SoLuongTon <= d.TonToiThieu;
+                    <tr>
+                        <td><span class="badge bg-light text-dark border">@d.MaDuocLieu</span></td>
+                        <td>
+                            <div class="fw-semibold">@d.TenDuocLieu</div>
+                            <small class="text-muted">@d.CongDung</small>
+                        </td>
+                        <td><span class="badge bg-success-subtle text-success">@d.DanhMuc?.TenDanhMuc</span></td>
+                        <td class="small">
+                            <div>@d.TinhVi</div>
+                            <span class="text-muted">Quy kinh: @d.QuyKinh</span>
+                        </td>
+                        <td class="text-end fw-semibold">@d.GiaBan.ToString("N0") đ/@d.DonViTinh</td>
+                        <td class="text-end fw-bold @(sapHet ? "text-danger" : "text-success")">
+                            @d.SoLuongTon.ToString("N0") @d.DonViTinh
+                        </td>
+                        <td class="text-center small">
+                            @if (d.HanSuDung.HasValue && d.HanSuDung.Value.Date < DateTime.Today)
+                            {
+                                <span class="badge bg-danger">Hết hạn (@d.HanSuDung.Value.ToString("dd/MM/yyyy"))</span>
+                            }
+                            else
+                            {
+                                @(d.HanSuDung?.ToString("dd/MM/yyyy") ?? "-")
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-success">Sửa</a>
+                            <form asp-action="Delete" asp-route-id="@d.Id" method="post" class="d-inline" onsubmit="return confirm('Xóa dược liệu này khỏi danh sách kinh doanh?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

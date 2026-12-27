@@ -1,0 +1,137 @@
+@{
+    ViewData["Title"] = "Bảo mật, Tài khoản & Nhật ký hệ thống";
+    var users = ViewBag.Users as List<NguoiDung> ?? new();
+    var logs = ViewBag.Logs as List<NhatKyHeThong> ?? new();
+    string tab = ViewBag.Tab as string ?? "users";
+}
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(tab == "users" ? "active fw-semibold" : "")" asp-action="Index" asp-route-tab="users">
+            <i class="bi bi-people me-1"></i>Quản lý Tài khoản & Phân quyền
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(tab == "logs" ? "active fw-semibold" : "")" asp-action="Index" asp-route-tab="logs">
+            <i class="bi bi-shield-check me-1"></i>Nhật ký bảo mật hệ thống
+        </a>
+    </li>
+</ul>
+
+@if (tab == "users")
+{
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card-box p-3">
+                <h6 class="fw-bold mb-3">Danh sách tài khoản nhân viên</h6>
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Tài khoản</th>
+                            <th>Họ tên</th>
+                            <th>Vai trò</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in users)
+                        {
+                            <tr>
+                                <td class="fw-bold">@u.TenDangNhap</td>
+                                <td>
+                                    <div>@u.HoTen</div>
+                                    <small class="text-muted">@u.SoDienThoai</small>
+                                </td>
+                                <td>
+                                    <form asp-action="DoiVaiTro" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@u.Id" />
+                                        <select name="vaiTro" class="form-select form-select-sm" style="width: 140px;" onchange="this.form.submit()">
+                                            <option value="Admin" selected="@(u.VaiTro == "Admin")">Quản trị (Admin)</option>
+                                            <option value="NhanVien" selected="@(u.VaiTro == "NhanVien")">Nhân viên</option>
+                                        </select>
+                                    </form>
+                                </td>
+                                <td>
+                                    <span class="badge @(u.TrangThai ? "bg-success-subtle text-success" : "bg-danger")">
+                                        @(u.TrangThai ? "Hoạt động" : "Đã khóa")
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <form asp-action="KhoaMoTaiKhoan" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@u.Id" />
+                                        <button type="submit" class="btn btn-sm @(u.TrangThai ? "btn-outline-danger" : "btn-outline-success")">
+                                            @(u.TrangThai ? "Khóa" : "Mở khóa")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-box p-3">
+                <h6 class="fw-bold text-success mb-3">Tạo tài khoản mới</h6>
+                <form asp-action="TaoTaiKhoan" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-2">
+                        <label class="form-label small">Tên đăng nhập *</label>
+                        <input type="text" name="tenDangNhap" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">Họ tên *</label>
+                        <input type="text" name="hoTen" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">Mật khẩu (tối thiểu 6 ký tự) *</label>
+                        <input type="password" name="matKhau" class="form-control form-control-sm" minlength="6" required />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">Số điện thoại</label>
+                        <input type="text" name="soDienThoai" class="form-control form-control-sm" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Vai trò</label>
+                        <select name="vaiTro" class="form-select form-select-sm">
+                            <option value="NhanVien">Nhân viên</option>
+                            <option value="Admin">Quản trị viên (Admin)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-dy w-100">Tạo tài khoản</button>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card-box p-3">
+        <h6 class="fw-bold mb-3">50 thao tác bảo mật gần nhất</h6>
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Tài khoản</th>
+                    <th>Hành động</th>
+                    <th>Chi tiết</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in logs)
+                {
+                    <tr>
+                        <td class="small text-nowrap">@log.ThoiGian.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                        <td class="fw-semibold">@log.TenDangNhap</td>
+                        <td><span class="badge bg-light text-dark border">@log.HanhDong</span></td>
+                        <td class="small">@log.ChiTiet</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

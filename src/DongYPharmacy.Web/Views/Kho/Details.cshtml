@@ -1,0 +1,59 @@
+@model PhieuKho
+@{
+    bool laNhap = Model.LoaiPhieu == "Nhap";
+    ViewData["Title"] = $"Chi tiết {(laNhap ? "Phiếu Nhập" : "Phiếu Xuất")} {Model.MaPhieu}";
+}
+
+<div class="mb-3 d-flex justify-content-between no-print">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Quay lại danh sách</a>
+    <button type="button" class="btn btn-sm btn-dy" onclick="window.print()"><i class="bi bi-printer me-1"></i>In phiếu</button>
+</div>
+
+<div class="card-box p-4 mx-auto" style="max-width: 780px;">
+    <div class="text-center border-bottom pb-3 mb-3">
+        <h5 class="fw-bold text-success mb-1">@(laNhap ? "PHIẾU NHẬP KHO DƯỢC LIỆU" : "PHIẾU XUẤT KHO DƯỢC LIỆU")</h5>
+        <div class="small text-muted">Mã phiếu: <strong>@Model.MaPhieu</strong> · Ngày lập: @Model.NgayLap.ToString("dd/MM/yyyy HH:mm")</div>
+    </div>
+
+    <div class="row small mb-3">
+        <div class="col-md-6">
+            <div><strong>Người lập:</strong> @Model.NguoiLap?.HoTen</div>
+            @if (!string.IsNullOrWhiteSpace(Model.NhaCungCap))
+            {
+                <div><strong>Nhà cung cấp:</strong> @Model.NhaCungCap</div>
+            }
+        </div>
+        <div class="col-md-6">
+            <div><strong>Lý do / Ghi chú:</strong> @Model.LyDo</div>
+        </div>
+    </div>
+
+    <table class="table table-bordered table-sm align-middle">
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Tên dược liệu</th>
+                <th class="text-end">Số lượng</th>
+                <th class="text-end">Đơn giá</th>
+                <th class="text-end">Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{ int stt = 1; }
+            @foreach (var ct in Model.ChiTiets)
+            {
+                <tr>
+                    <td>@(stt++)</td>
+                    <td>@ct.DuocLieu?.TenDuocLieu</td>
+                    <td class="text-end">@ct.SoLuong.ToString("N0") @ct.DuocLieu?.DonViTinh</td>
+                    <td class="text-end">@ct.DonGia.ToString("N0") đ</td>
+                    <td class="text-end fw-semibold">@ct.ThanhTien.ToString("N0") đ</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="text-end fs-5 fw-bold text-success">
+        Tổng giá trị: @Model.TongTien.ToString("N0") đ
+    </div>
+</div>

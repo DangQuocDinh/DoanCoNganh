@@ -1,0 +1,64 @@
+@model KhachHang
+@{
+    ViewData["Title"] = $"Cập nhật hồ sơ: {Model.HoTen}";
+}
+
+<div class="card-box p-4 mx-auto" style="max-width: 720px;">
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="MaKhachHang" />
+        <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Mã KH</label>
+                <input value="@Model.MaKhachHang" class="form-control bg-light" readonly />
+            </div>
+            <div class="col-md-8">
+                <label class="form-label fw-semibold">Họ và tên *</label>
+                <input asp-for="HoTen" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Số điện thoại *</label>
+                <input asp-for="SoDienThoai" class="form-control" pattern="0[0-9]{9,10}" title="Số điện thoại gồm 10–11 chữ số, bắt đầu bằng số 0" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Năm sinh</label>
+                <input asp-for="NamSinh" type="number" min="1900" max="@DateTime.Today.Year" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Giới tính</label>
+                <select asp-for="GioiTinh" class="form-select">
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold">Địa chỉ</label>
+                <input asp-for="DiaChi" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Thể trạng Đông y</label>
+                <input asp-for="TheTrang" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Tiền sử dị ứng</label>
+                <input asp-for="DiUng" class="form-control" />
+            </div>
+            <div class="col-md-8">
+                <label class="form-label fw-semibold">Tiền sử bệnh & triệu chứng</label>
+                <input asp-for="TienSuBenh" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Ngày hẹn tái khám</label>
+                <input asp-for="NgayHenTaiKham" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-dy">Cập nhật</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Quay lại</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,72 @@
+@model DuocLieu
+@{
+    ViewData["Title"] = "Thêm Dược liệu mới";
+}
+
+<div class="card-box p-4 mx-auto" style="max-width: 780px;">
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Mã dược liệu *</label>
+                <input asp-for="MaDuocLieu" class="form-control" required />
+            </div>
+            <div class="col-md-8">
+                <label class="form-label fw-semibold">Tên vị thuốc / Thành phẩm *</label>
+                <input asp-for="TenDuocLieu" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Danh mục *</label>
+                <select asp-for="DanhMucId" asp-items="ViewBag.DanhMucList" class="form-select"></select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Đơn vị tính *</label>
+                <select asp-for="DonViTinh" class="form-select">
+                    <option value="gam">gam</option>
+                    <option value="hộp">hộp</option>
+                    <option value="gói">gói</option>
+                    <option value="chai">chai</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Tính vị (Đông y)</label>
+                <input asp-for="TinhVi" class="form-control" placeholder="VD: Ôn - Ngọt, Cay" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Quy kinh (Đông y)</label>
+                <input asp-for="QuyKinh" class="form-control" placeholder="VD: Tâm, Can, Tỳ" />
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold">Công dụng</label>
+                <textarea asp-for="CongDung" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Giá nhập (đ)</label>
+                <input asp-for="GiaNhap" type="number" class="form-control" min="0" step="any" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Giá bán (đ)</label>
+                <input asp-for="GiaBan" type="number" class="form-control" min="0" step="any" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Tồn kho ban đầu</label>
+                <input asp-for="SoLuongTon" type="number" class="form-control" min="0" step="any" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Mức tồn tối thiểu (cảnh báo)</label>
+                <input asp-for="TonToiThieu" type="number" class="form-control" min="0" step="any" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Hạn sử dụng</label>
+                <input asp-for="HanSuDung" type="date" class="form-control" />
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-dy">Lưu dược liệu</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </div>
+    </form>
+</div>

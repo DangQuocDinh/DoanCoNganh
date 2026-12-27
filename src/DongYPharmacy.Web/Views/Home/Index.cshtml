@@ -1,0 +1,163 @@
+@{
+    ViewData["Title"] = "Bảng điều khiển";
+    var sapHet = ViewBag.SapHetHang as List<DuocLieu> ?? new();
+    var canDate = ViewBag.CanDate as List<DuocLieu> ?? new();
+    var lichTaiKham = ViewBag.LichTaiKham as List<KhachHang> ?? new();
+    var hoaDonGanDay = ViewBag.HoaDonGanDay as List<HoaDon> ?? new();
+}
+
+<!-- 4 Thẻ thống kê tổng quan -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card-box p-3">
+            <div class="text-muted small">Doanh thu hôm nay</div>
+            <h4 class="fw-bold text-success mt-1 mb-0">@(((decimal)ViewBag.DoanhThuHomNay).ToString("N0")) đ</h4>
+            <small class="text-muted">@ViewBag.SoDonHomNay hóa đơn hôm nay</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-box p-3">
+            <div class="text-muted small">Doanh thu tháng này</div>
+            <h4 class="fw-bold mt-1 mb-0">@(((decimal)ViewBag.DoanhThuThangNay).ToString("N0")) đ</h4>
+            <small class="text-success">Lợi nhuận: @(((decimal)ViewBag.LoiNhuanThangNay).ToString("N0")) đ</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-box p-3">
+            <div class="text-muted small">Giá trị tồn kho</div>
+            <h4 class="fw-bold mt-1 mb-0">@(((decimal)ViewBag.GiaTriTonKho).ToString("N0")) đ</h4>
+            <small class="text-muted">@ViewBag.TongDuocLieu dược liệu đang bán</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-box p-3">
+            <div class="text-muted small">Khách hàng theo dõi</div>
+            <h4 class="fw-bold mt-1 mb-0">@ViewBag.TongKhachHang</h4>
+            <small class="text-muted">@ViewBag.TongLichTaiKham lịch hẹn tái khám</small>
+        </div>
+    </div>
+</div>
+
+<!-- Cảnh báo kho -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card-box p-3 h-100">
+            <h6 class="fw-bold text-danger mb-3"><i class="bi bi-exclamation-triangle me-1"></i>Dược liệu sắp hết hàng</h6>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Tên dược liệu</th>
+                        <th class="text-end">Tồn hiện tại</th>
+                        <th class="text-end">Tối thiểu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (sapHet.Count == 0)
+                    {
+                        <tr><td colspan="3" class="text-center text-muted py-3">Tất cả dược liệu đều đủ tồn kho.</td></tr>
+                    }
+                    @foreach (var d in sapHet)
+                    {
+                        <tr>
+                            <td class="fw-medium">@d.TenDuocLieu</td>
+                            <td class="text-end fw-bold text-danger">@d.SoLuongTon.ToString("N0") @d.DonViTinh</td>
+                            <td class="text-end text-muted">@d.TonToiThieu.ToString("N0") @d.DonViTinh</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card-box p-3 h-100">
+            <h6 class="fw-bold text-warning mb-3"><i class="bi bi-clock-history me-1"></i>Dược liệu hết hạn & cận hạn (≤ 45 ngày)</h6>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Tên dược liệu</th>
+                        <th class="text-end">Tồn kho</th>
+                        <th class="text-end">Hạn sử dụng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (canDate.Count == 0)
+                    {
+                        <tr><td colspan="3" class="text-center text-muted py-3">Không có dược liệu hết hạn hoặc sắp hết hạn.</td></tr>
+                    }
+                    @foreach (var d in canDate)
+                    {
+                        bool daHetHan = d.HanSuDung.HasValue && d.HanSuDung.Value.Date < DateTime.Today;
+                        <tr>
+                            <td class="fw-medium">@d.TenDuocLieu</td>
+                            <td class="text-end">@d.SoLuongTon.ToString("N0") @d.DonViTinh</td>
+                            <td class="text-end">
+                                @if (daHetHan)
+                                {
+                                    <span class="badge bg-danger">Hết hạn (@d.HanSuDung?.ToString("dd/MM/yyyy"))</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">@d.HanSuDung?.ToString("dd/MM/yyyy")</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Lịch tái khám & Hóa đơn gần đây -->
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card-box p-3 h-100">
+            <h6 class="fw-bold text-success mb-3"><i class="bi bi-calendar-heart me-1"></i>Lịch hẹn tái khám sắp tới</h6>
+            @if (lichTaiKham.Count == 0)
+            {
+                <p class="text-muted small mb-0">Chưa có lịch hẹn tái khám.</p>
+            }
+            @foreach (var kh in lichTaiKham)
+            {
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <div>
+                        <a asp-controller="KhachHang" asp-action="Details" asp-route-id="@kh.Id" class="fw-semibold text-decoration-none text-dark">@kh.HoTen</a>
+                        <div class="small text-muted">@kh.TheTrang</div>
+                    </div>
+                    <span class="badge bg-info-subtle text-dark">@kh.NgayHenTaiKham?.ToString("dd/MM/yyyy")</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card-box p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-success mb-0"><i class="bi bi-receipt me-1"></i>Hóa đơn gần đây</h6>
+                <a asp-controller="BanHang" asp-action="Index" class="btn btn-sm btn-outline-success">Xem tất cả</a>
+            </div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Mã HĐ</th>
+                        <th>Khách hàng</th>
+                        <th>Ngày lập</th>
+                        <th class="text-end">Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hd in hoaDonGanDay)
+                    {
+                        <tr>
+                            <td><a asp-controller="BanHang" asp-action="Details" asp-route-id="@hd.Id" class="fw-semibold text-success">@hd.MaHoaDon</a></td>
+                            <td>@(hd.KhachHang?.HoTen ?? "Khách vãng lai")</td>
+                            <td class="small text-muted">@hd.NgayLap.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-end fw-bold">@hd.ThanhTien.ToString("N0") đ</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

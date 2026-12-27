@@ -1,0 +1,81 @@
+@model DuocLieu
+@{
+    ViewData["Title"] = $"Sửa Dược liệu: {Model.TenDuocLieu}";
+}
+
+<div class="card-box p-4 mx-auto" style="max-width: 780px;">
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="MaDuocLieu" />
+        <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Mã dược liệu</label>
+                <input value="@Model.MaDuocLieu" class="form-control bg-light" readonly />
+            </div>
+            <div class="col-md-8">
+                <label class="form-label fw-semibold">Tên vị thuốc / Thành phẩm *</label>
+                <input asp-for="TenDuocLieu" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Danh mục *</label>
+                <select asp-for="DanhMucId" asp-items="ViewBag.DanhMucList" class="form-select"></select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Đơn vị tính *</label>
+                @{
+                    var donViMacDinh = new[] { "gam", "hộp", "gói", "chai" };
+                }
+                <select asp-for="DonViTinh" class="form-select">
+                    @foreach (var dv in donViMacDinh)
+                    {
+                        <option value="@dv">@dv</option>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.DonViTinh) && !donViMacDinh.Contains(Model.DonViTinh))
+                    {
+                        <option value="@Model.DonViTinh">@Model.DonViTinh</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Tính vị</label>
+                <input asp-for="TinhVi" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Quy kinh</label>
+                <input asp-for="QuyKinh" class="form-control" />
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold">Công dụng</label>
+                <textarea asp-for="CongDung" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Giá nhập (đ)</label>
+                <input asp-for="GiaNhap" type="number" class="form-control" min="0" step="any" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Giá bán (đ)</label>
+                <input asp-for="GiaBan" type="number" class="form-control" min="0" step="any" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Mức tồn tối thiểu</label>
+                <input asp-for="TonToiThieu" type="number" class="form-control" min="0" step="any" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Hạn sử dụng</label>
+                <input asp-for="HanSuDung" type="date" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Tồn kho hiện tại (chỉ đổi qua Nhập/Xuất)</label>
+                <input value="@Model.SoLuongTon.ToString("N0") @Model.DonViTinh" class="form-control bg-light" readonly />
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-dy">Cập nhật</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </div>
+    </form>
+</div>

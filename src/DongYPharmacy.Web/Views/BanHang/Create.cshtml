@@ -1,0 +1,247 @@
+@model TaoHoaDonViewModel
+@{
+    ViewData["Title"] = "Bán hàng & Bốc thuốc Đông y";
+    var duocLieus = ViewBag.DuocLieus as List<DuocLieu> ?? new();
+    var khachHangs = ViewBag.KhachHangs as List<KhachHang> ?? new();
+}
+
+<form asp-action="Create" method="post" id="banHangForm">
+    @Html.AntiForgeryToken()
+
+    <div class="row g-3">
+        <!-- Cột trái: Thông tin đơn thuốc & danh sách vị thuốc -->
+        <div class="col-lg-8">
+            <div class="card-box p-3 mb-3">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold small">Hình thức bán</label>
+                        <select asp-for="LoaiBan" class="form-select" id="loaiBan" onchange="doiCheDo()">
+                            <option value="BanTheoThang">Bốc thuốc theo thang</option>
+                            <option value="BanLe">Bán lẻ dược liệu / Thành phẩm</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 nhom-thang">
+                        <label class="form-label fw-semibold small">Số thang thuốc</label>
+                        <input asp-for="SoThang" type="number" min="1" class="form-control fw-bold text-center" id="soThang" oninput="tinhTien()" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">Khách hàng / Bệnh nhân</label>
+                        <select asp-for="KhachHangId" class="form-select">
+                            <option value="">-- Khách vãng lai --</option>
+                            @foreach (var kh in khachHangs)
+                            {
+                                <option value="@kh.Id">@kh.HoTen (@kh.SoDienThoai)</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-box p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0" id="tieuDeBang">Danh sách vị thuốc (Liều lượng / 1 thang)</h6>
+                    <button type="button" class="btn btn-sm btn-outline-success" onclick="themDong()">+ Thêm vị thuốc</button>
+                </div>
+
+                <table class="table table-bordered align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Vị thuốc / Thành phẩm</th>
+                            <th style="width: 120px;" id="cotSoLuong">Liều / 1 thang</th>
+                            <th class="text-end" style="width: 110px;">Đơn giá</th>
+                            <th class="text-end" style="width: 130px;">Thành tiền</th>
+                            <th style="width: 45px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="dsThuoc">
+                        @{
+                            var dsDong = (Model.Items != null && Model.Items.Count > 0)
+                                ? Model.Items
+                                : new List<HoaDonDongInput> { new() { SoLuong = 12 } };
+                        }
+                        @foreach (var dong in dsDong)
+                        {
+                            <tr class="dong-thuoc">
+                                <td>
+                                    <select class="form-select form-select-sm sel-dl" onchange="tinhTien()" required>
+                                        <option value="">-- Chọn vị thuốc --</option>
+                                        @foreach (var dl in duocLieus)
+                                        {
+                                            <option value="@dl.Id" data-gia="@dl.GiaBan.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-dvt="@dl.DonViTinh" selected="@(dong.DuocLieuId == dl.Id)">
+                                                @dl.TenDuocLieu (Tồn: @dl.SoLuongTon.ToString("N0") @dl.DonViTinh - @dl.GiaBan.ToString("N0")đ)
+                                            </option>
+                                        }
+                                    </select>
+                                </td>
+                                <td><input type="number" class="form-control form-control-sm inp-sl text-end" value="@dong.SoLuong.ToString(System.Globalization.CultureInfo.InvariantCulture)" min="0.1" step="any" oninput="tinhTien()" required /></td>
+                                <td class="text-end o-gia">0 đ</td>
+                                <td class="text-end fw-semibold o-tien">0 đ</td>
+                                <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="xoaDong(this)">×</button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <template id="mauDongThuoc">
+                    <tr class="dong-thuoc">
+                        <td>
+                            <select class="form-select form-select-sm sel-dl" onchange="tinhTien()" required>
+                                <option value="">-- Chọn vị thuốc --</option>
+                                @foreach (var dl in duocLieus)
+                                {
+                                    <option value="@dl.Id" data-gia="@dl.GiaBan.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-dvt="@dl.DonViTinh">
+                                        @dl.TenDuocLieu (Tồn: @dl.SoLuongTon.ToString("N0") @dl.DonViTinh - @dl.GiaBan.ToString("N0")đ)
+                                    </option>
+                                }
+                            </select>
+                        </td>
+                        <td><input type="number" class="form-control form-control-sm inp-sl text-end" value="12" min="0.1" step="any" oninput="tinhTien()" required /></td>
+                        <td class="text-end o-gia">0 đ</td>
+                        <td class="text-end fw-semibold o-tien">0 đ</td>
+                        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger" onclick="xoaDong(this)">×</button></td>
+                    </tr>
+                </template>
+            </div>
+
+            <div class="card-box p-3 nhom-thang">
+                <div class="row g-2">
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold small">Chẩn đoán / Chứng bệnh</label>
+                        <input asp-for="ChanDoan" class="form-control form-control-sm" placeholder="VD: Khí huyết hư, mất ngủ..." />
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label fw-semibold small">Hướng dẫn sắc & uống thuốc</label>
+                        <input asp-for="CachSacThuoc" class="form-control form-control-sm" placeholder="VD: Đổ 3 chén nước sắc còn 8 phân, uống ấm..." />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Thanh toán -->
+        <div class="col-lg-4">
+            <div class="card-box p-3">
+                <h6 class="fw-bold text-success mb-3"><i class="bi bi-credit-card me-1"></i>Thông tin Thanh toán</h6>
+
+                <div class="d-flex justify-content-between small mb-2">
+                    <span>Tổng tiền dược liệu:</span>
+                    <strong id="lblTienHang">0 đ</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center small mb-2">
+                    <span>Giảm giá (đ):</span>
+                    <input asp-for="GiamGia" type="number" min="0" step="1000" class="form-control form-control-sm text-end" style="width: 120px;" id="giamGia" oninput="tinhTien()" />
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-bold">THÀNH TIỀN:</span>
+                    <span class="fs-4 fw-bold text-success" id="lblThanhTien">0 đ</span>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Phương thức thanh toán</label>
+                    <select asp-for="PhuongThucThanhToan" class="form-select form-select-sm" id="pttt" onchange="doiThanhToan()">
+                        <option value="TienMat">Tiền mặt tại quầy</option>
+                        <option value="ChuyenKhoan">Chuyển khoản ngân hàng</option>
+                    </select>
+                </div>
+
+                <div id="khuTienMat" class="mb-3">
+                    <label class="form-label small">Tiền khách đưa (đ)</label>
+                    <input asp-for="TienKhachDua" type="number" min="0" step="1000" class="form-control form-control-sm mb-1" id="khachDua" placeholder="Để trống nếu khách đưa đủ" oninput="tinhTienThua()" />
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>Tiền thừa trả khách:</span>
+                        <strong id="lblTienThua">0 đ</strong>
+                    </div>
+                </div>
+
+                <div id="khuChuyenKhoan" class="mb-3 d-none p-2 bg-light border rounded small">
+                    <div class="fw-semibold text-success mb-1">Thông tin chuyển khoản:</div>
+                    <div class="mb-2">@ViewBag.TaiKhoanNganHang</div>
+                    <input asp-for="MaGiaoDich" class="form-control form-control-sm" placeholder="Nhập mã giao dịch (nếu có)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small">Ngày hẹn tái khám (tùy chọn)</label>
+                    <input asp-for="NgayHenTaiKham" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                </div>
+
+                <button type="submit" class="btn btn-gold w-100 py-2">
+                    <i class="bi bi-check2-circle me-1"></i>Thanh toán & Xuất Hóa đơn
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+    const mauDong = document.getElementById('mauDongThuoc').innerHTML;
+    let thanhTienHienTai = 0;
+
+    function themDong() {
+        document.getElementById('dsThuoc').insertAdjacentHTML('beforeend', mauDong);
+    }
+
+    function xoaDong(btn) {
+        if (document.querySelectorAll('.dong-thuoc').length > 1) {
+            btn.closest('tr').remove();
+            tinhTien();
+        }
+    }
+
+    function doiCheDo() {
+        const laThang = document.getElementById('loaiBan').value === 'BanTheoThang';
+        document.querySelectorAll('.nhom-thang').forEach(el => el.classList.toggle('d-none', !laThang));
+        document.getElementById('tieuDeBang').textContent = laThang
+            ? 'Danh sách vị thuốc (Liều lượng / 1 thang)'
+            : 'Danh sách dược liệu / thành phẩm bán lẻ';
+        document.getElementById('cotSoLuong').textContent = laThang ? 'Liều / 1 thang' : 'Số lượng';
+        tinhTien();
+    }
+
+    function tinhTien() {
+        const laThang = document.getElementById('loaiBan').value === 'BanTheoThang';
+        const soThang = laThang ? Math.max(1, parseInt(document.getElementById('soThang').value) || 1) : 1;
+        let tongHang = 0;
+
+        document.querySelectorAll('.dong-thuoc').forEach(row => {
+            const sel = row.querySelector('.sel-dl');
+            const gia = parseFloat(sel.options[sel.selectedIndex]?.getAttribute('data-gia')) || 0;
+            const sl = parseFloat(row.querySelector('.inp-sl').value) || 0;
+            const tt = sl * soThang * gia;
+            tongHang += tt;
+
+            row.querySelector('.o-gia').textContent = gia.toLocaleString('vi-VN') + ' đ';
+            row.querySelector('.o-tien').textContent = tt.toLocaleString('vi-VN') + ' đ';
+        });
+
+        const giamGia = parseFloat(document.getElementById('giamGia').value) || 0;
+        thanhTienHienTai = Math.max(0, tongHang - giamGia);
+
+        document.getElementById('lblTienHang').textContent = tongHang.toLocaleString('vi-VN') + ' đ';
+        document.getElementById('lblThanhTien').textContent = thanhTienHienTai.toLocaleString('vi-VN') + ' đ';
+        tinhTienThua();
+    }
+
+    function doiThanhToan() {
+        const laTienMat = document.getElementById('pttt').value === 'TienMat';
+        document.getElementById('khuTienMat').classList.toggle('d-none', !laTienMat);
+        document.getElementById('khuChuyenKhoan').classList.toggle('d-none', laTienMat);
+    }
+
+    function tinhTienThua() {
+        const khachDua = parseFloat(document.getElementById('khachDua').value) || 0;
+        const tienThua = khachDua > thanhTienHienTai ? khachDua - thanhTienHienTai : 0;
+        document.getElementById('lblTienThua').textContent = tienThua.toLocaleString('vi-VN') + ' đ';
+    }
+
+    // Đánh lại index Items[0], Items[1]... trước khi submit form
+    document.getElementById('banHangForm').addEventListener('submit', function () {
+        document.querySelectorAll('.dong-thuoc').forEach((row, i) => {
+            row.querySelector('.sel-dl').name = `Items[${i}].DuocLieuId`;
+            row.querySelector('.inp-sl').name = `Items[${i}].SoLuong`;
+        });
+    });
+
+    doiCheDo();
+    doiThanhToan();
+</script>
+}

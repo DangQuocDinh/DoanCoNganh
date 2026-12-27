@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DongYPharmacy.Web/DongYPharmacy.Web.csproj" />
+  </Folder>
+</Solution>

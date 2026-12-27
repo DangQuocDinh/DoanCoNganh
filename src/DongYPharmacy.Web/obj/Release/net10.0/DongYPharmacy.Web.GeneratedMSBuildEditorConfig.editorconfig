@@ -1,0 +1,116 @@
+is_global = true
+build_property.TargetFramework = net10.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v10.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EntryPointFilePath = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = DongYPharmacy.Web
+build_property.RootNamespace = DongYPharmacy.Web
+build_property.ProjectDir = D:\DongYPharmacy1\src\DongYPharmacy.Web\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 10.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = D:\DongYPharmacy1\src\DongYPharmacy.Web
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 10.0
+build_property.EnableCodeStyleSeverity = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/Account/AccessDenied.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxBY2Nlc3NEZW5pZWQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/Account/ChangePassword.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxDaGFuZ2VQYXNzd29yZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/Account/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/BanHang/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQmFuSGFuZ1xDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/BanHang/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQmFuSGFuZ1xEZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/BanHang/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQmFuSGFuZ1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/BaoMat/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQmFvTWF0XEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/DuocLieu/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRHVvY0xpZXVcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/DuocLieu/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRHVvY0xpZXVcRWRpdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/DuocLieu/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRHVvY0xpZXVcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/KhachHang/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcS2hhY2hIYW5nXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/KhachHang/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcS2hhY2hIYW5nXERldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/KhachHang/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcS2hhY2hIYW5nXEVkaXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/KhachHang/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcS2hhY2hIYW5nXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/Kho/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcS2hvXERldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/Kho/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcS2hvXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/Kho/NhapKho.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcS2hvXE5oYXBLaG8uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/Kho/XuatKho.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcS2hvXFh1YXRLaG8uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/ThongKe/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVGhvbmdLZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/DongYPharmacy1/src/DongYPharmacy.Web/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 

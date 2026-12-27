@@ -1,0 +1,96 @@
+@model HoaDon
+@{
+    ViewData["Title"] = $"Hóa đơn {Model.MaHoaDon}";
+}
+
+<div class="mb-3 d-flex justify-content-between no-print">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Danh sách hóa đơn</a>
+    <div class="d-flex gap-2">
+        <a asp-action="Create" class="btn btn-sm btn-outline-success">+ Lập đơn mới</a>
+        <button type="button" class="btn btn-sm btn-dy" onclick="window.print()"><i class="bi bi-printer me-1"></i>In Hóa đơn / Đơn thuốc</button>
+    </div>
+</div>
+
+<div class="card-box p-4 mx-auto" style="max-width: 780px;">
+    <div class="text-center border-bottom pb-3 mb-3">
+        <h4 class="fw-bold text-success mb-1">@ViewBag.TenNhaThuoc</h4>
+        <div class="small text-muted">@ViewBag.DiaChi · ĐT: @ViewBag.SoDienThoai</div>
+        <h5 class="fw-bold mt-3 mb-0">
+            @(Model.LoaiBan == "BanTheoThang" ? "ĐƠN THUỐC ĐÔNG Y & HÓA ĐƠN THANH TOÁN" : "HÓA ĐƠN BÁN LẺ DƯỢC LIỆU")
+        </h5>
+        <div class="small text-muted">Mã HĐ: <strong>@Model.MaHoaDon</strong> · Ngày: @Model.NgayLap.ToString("dd/MM/yyyy HH:mm")</div>
+    </div>
+
+    <div class="row small mb-3">
+        <div class="col-md-6">
+            <div><strong>Khách hàng:</strong> @(Model.KhachHang?.HoTen ?? "Khách vãng lai")</div>
+            <div><strong>Số điện thoại:</strong> @(Model.KhachHang?.SoDienThoai ?? "-")</div>
+            @if (!string.IsNullOrWhiteSpace(Model.ChanDoan))
+            {
+                <div><strong>Chẩn đoán:</strong> @Model.ChanDoan</div>
+            }
+        </div>
+        <div class="col-md-6 text-md-end">
+            <div><strong>Nhân viên lập:</strong> @Model.NguoiLap?.HoTen</div>
+            <div><strong>Hình thức:</strong> @(Model.LoaiBan == "BanTheoThang" ? $"Bốc {Model.SoThang} thang" : "Bán lẻ")</div>
+        </div>
+    </div>
+
+    <table class="table table-bordered table-sm align-middle mb-3">
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Tên vị thuốc / Thành phẩm</th>
+                <th class="text-end">Tổng số lượng</th>
+                <th class="text-end">Đơn giá</th>
+                <th class="text-end">Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{ int stt = 1; }
+            @foreach (var ct in Model.ChiTiets)
+            {
+                <tr>
+                    <td>@(stt++)</td>
+                    <td>@ct.DuocLieu?.TenDuocLieu</td>
+                    <td class="text-end">@ct.SoLuong.ToString("N0") @ct.DuocLieu?.DonViTinh</td>
+                    <td class="text-end">@ct.DonGia.ToString("N0") đ</td>
+                    <td class="text-end fw-semibold">@ct.ThanhTien.ToString("N0") đ</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!string.IsNullOrWhiteSpace(Model.CachSacThuoc))
+    {
+        <div class="p-3 rounded mb-3" style="background: #fbf4ea; border: 1px dashed #c28b48;">
+            <strong><i class="bi bi-fire me-1"></i>Hướng dẫn sắc & uống thuốc:</strong>
+            <div class="small mt-1">@Model.CachSacThuoc</div>
+        </div>
+    }
+
+    <div class="row justify-content-end">
+        <div class="col-md-6">
+            <div class="d-flex justify-content-between small"><span>Tổng tiền hàng:</span><span>@Model.TongTienHang.ToString("N0") đ</span></div>
+            @if (Model.GiamGia > 0)
+            {
+                <div class="d-flex justify-content-between small"><span>Giảm giá:</span><span>-@Model.GiamGia.ToString("N0") đ</span></div>
+            }
+            <div class="d-flex justify-content-between fs-5 fw-bold text-success border-top pt-2 mt-2">
+                <span>Tổng thanh toán:</span>
+                <span>@Model.ThanhTien.ToString("N0") đ</span>
+            </div>
+            <div class="small text-muted mt-1">
+                Thanh toán: <strong>@(Model.PhuongThucThanhToan == "TienMat" ? "Tiền mặt" : "Chuyển khoản")</strong>
+                @if (Model.PhuongThucThanhToan == "TienMat")
+                {
+                    <span> · Khách đưa: @Model.TienKhachDua.ToString("N0") đ · Tiền thừa: @Model.TienThua.ToString("N0") đ</span>
+                }
+                else if (!string.IsNullOrWhiteSpace(Model.MaGiaoDich))
+                {
+                    <span> · Mã GD: @Model.MaGiaoDich</span>
+                }
+            </div>
+        </div>
+    </div>
+</div>

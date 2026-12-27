@@ -1,0 +1,63 @@
+@model List<PhieuKho>
+@{
+    ViewData["Title"] = "Quản lý Nhập / Xuất kho Dược liệu";
+    string? loai = ViewBag.Loai as string;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="btn-group">
+        <a asp-action="Index" class="btn btn-sm @(string.IsNullOrEmpty(loai) ? "btn-dy" : "btn-outline-secondary")">Tất cả phiếu</a>
+        <a asp-action="Index" asp-route-loai="Nhap" class="btn btn-sm @(loai == "Nhap" ? "btn-success" : "btn-outline-success")">Phiếu Nhập</a>
+        <a asp-action="Index" asp-route-loai="Xuat" class="btn btn-sm @(loai == "Xuat" ? "btn-danger" : "btn-outline-danger")">Phiếu Xuất</a>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-action="NhapKho" class="btn btn-sm btn-dy"><i class="bi bi-box-arrow-in-down me-1"></i>Lập phiếu Nhập kho</a>
+        <a asp-action="XuatKho" class="btn btn-sm btn-outline-danger"><i class="bi bi-box-arrow-up me-1"></i>Lập phiếu Xuất kho</a>
+    </div>
+</div>
+
+<div class="card-box">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Mã phiếu</th>
+                    <th>Loại</th>
+                    <th>Ngày lập</th>
+                    <th>Người lập</th>
+                    <th>Nhà cung cấp / Lý do</th>
+                    <th class="text-end">Tổng giá trị</th>
+                    <th class="text-end">Chi tiết</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    bool laNhap = p.LoaiPhieu == "Nhap";
+                    <tr>
+                        <td class="fw-semibold">@p.MaPhieu</td>
+                        <td>
+                            <span class="badge @(laNhap ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger")">
+                                @(laNhap ? "Nhập kho" : "Xuất kho")
+                            </span>
+                        </td>
+                        <td class="small">@p.NgayLap.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@p.NguoiLap?.HoTen</td>
+                        <td class="small">
+                            @if (!string.IsNullOrWhiteSpace(p.NhaCungCap))
+                            {
+                                <div class="fw-medium">NCC: @p.NhaCungCap</div>
+                            }
+                            <span class="text-muted">@p.LyDo</span>
+                        </td>
+                        <td class="text-end fw-bold">@p.TongTien.ToString("N0") đ</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Xem</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
